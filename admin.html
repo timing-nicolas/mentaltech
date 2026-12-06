@@ -98,7 +98,7 @@
             <option value="">Selecciona…</option>
             <option>Carta de Acompañamiento Emocional</option>
             <option>Diagnóstico de Acompañamiento Emocional</option>
-            <option>Renovación semestral</option>
+            <option>Renovación (6 meses)</option>
           </select>
         </div>
       </div>
@@ -157,7 +157,7 @@
       const hoy = new Date();
       const iso = (d) => d.toISOString().slice(0,10);
       $('fe').value = iso(hoy);
-      const venc = new Date(hoy); venc.setFullYear(venc.getFullYear() + 1);
+      const venc = new Date(hoy); venc.setMonth(venc.getMonth() + 3); // la carta dura 3 meses
       $('fv').value = iso(venc);
     }
     setFechasPorDefecto();
