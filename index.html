@@ -664,6 +664,67 @@
     .form-success .success-icon { font-size: 3rem; margin-bottom: 1rem; }
     .form-success p { color: var(--ink-mid); font-size: .95rem; }
 
+    /* ── Mascotas felices: carrusel (marquee) ── */
+    .pets-marquee {
+      background: var(--sage-pale);
+      padding: 3.5rem 0 3.25rem;
+      overflow: hidden;
+      position: relative;
+    }
+    .pets-marquee-head { text-align: center; margin-bottom: 2.25rem; padding: 0 1.5rem; }
+    .pets-marquee-head h3 {
+      font-family: 'Fraunces', serif; font-weight: 300;
+      font-size: clamp(1.4rem, 2.6vw, 2rem); color: var(--ink); line-height: 1.25;
+    }
+    .pets-marquee-head h3 em { font-style: italic; color: var(--sage); }
+    .pets-row {
+      display: flex; gap: 2rem; width: max-content;
+      animation: pets-scroll 70s linear infinite;
+      will-change: transform;
+    }
+    .pets-row.rev { animation-direction: reverse; animation-duration: 84s; margin-top: 1.75rem; }
+    .pets-marquee:hover .pets-row { animation-play-state: paused; }
+    .pet-chip { display: flex; flex-direction: column; align-items: center; gap: .55rem; flex: 0 0 auto; }
+    .pet-chip img {
+      width: 92px; height: 92px; border-radius: 50%; object-fit: cover;
+      border: 3px solid var(--white);
+      box-shadow: 0 6px 18px rgba(44,51,37,.12);
+      transition: transform .35s ease;
+    }
+    .pet-chip:hover img { transform: scale(1.08) rotate(-3deg); }
+    .pet-chip span { font-size: .8rem; color: var(--ink-mid); font-weight: 500; }
+    @keyframes pets-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .pets-fade { position: absolute; top: 0; bottom: 0; width: 90px; z-index: 2; pointer-events: none; }
+    .pets-fade.l { left: 0;  background: linear-gradient(90deg,  var(--sage-pale), transparent); }
+    .pets-fade.r { right: 0; background: linear-gradient(270deg, var(--sage-pale), transparent); }
+
+    /* ── Mascotas felices: galería preview ── */
+    .galeria { background: var(--white); }
+    .galeria-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 1rem; max-width: 1100px; margin: 3rem auto 2.5rem;
+    }
+    .galeria-card {
+      position: relative; border-radius: var(--radius-md); overflow: hidden;
+      aspect-ratio: 3 / 4; box-shadow: 0 4px 16px rgba(44,51,37,.08);
+      transition: transform .35s, box-shadow .35s;
+    }
+    .galeria-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+    .galeria-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(44,51,37,.16); }
+    .galeria-card:hover img { transform: scale(1.06); }
+    .galeria-card .pet-name {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 1.5rem .75rem .6rem;
+      background: linear-gradient(0deg, rgba(44,51,37,.72), transparent);
+      color: var(--cream); font-size: .85rem; font-weight: 500;
+      font-family: 'Fraunces', serif;
+    }
+    .galeria-cta { text-align: center; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pets-row { animation: none; }
+    }
+
     /* ── Responsive additions ── */
     @media (max-width: 900px) {
       .trust-bar { gap: 1.5rem; padding: 1rem; }
@@ -677,6 +738,10 @@
       .how-grid { grid-template-columns: 1fr; gap: 2.5rem; }
       footer { grid-template-columns: 1fr; gap: 2rem; }
       .footer-bottom { flex-direction: column; gap: .5rem; text-align: center; }
+      .pet-chip img { width: 72px; height: 72px; }
+      .pet-chip span { font-size: .72rem; }
+      .pets-row.rev { display: none; }
+      .galeria-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .75rem; }
     }
     /* Floating paw sidebar */
     #paw-sidebar {
@@ -801,6 +866,7 @@
       <li><a href="#servicios">Servicios</a></li>
       <li><a href="#como-funciona">Cómo funciona</a></li>
       <li><a href="#equipo">Equipo</a></li>
+      <li><a href="#mascotas">Mascotas</a></li>
       <li><a href="#faq">FAQ</a></li>
       <li><a href="#contacto" class="nav-cta">Solicitar documento</a></li>
     </ul>
@@ -892,6 +958,18 @@
       </div>
     </div>
   </section>
+
+  <!-- Carrusel de mascotas felices -->
+  <div class="pets-marquee" aria-label="Mascotas que ya tienen su certificado">
+    <div class="pets-fade l"></div>
+    <div class="pets-fade r"></div>
+    <div class="pets-marquee-head reveal">
+      <span class="section-chip">Mascotas felices</span>
+      <h3>Cientos de compañeros ya tienen<br>su <em>carta de acompañamiento</em></h3>
+    </div>
+    <div class="pets-row" id="pets-row-a"></div>
+    <div class="pets-row rev" id="pets-row-b"></div>
+  </div>
 
   <!-- Servicios -->
   <section class="services" id="servicios">
@@ -1102,6 +1180,22 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mascotas felices: galería preview -->
+  <section class="galeria" id="mascotas">
+    <div style="max-width:1100px; margin:0 auto;">
+      <div style="text-align:center;" class="reveal">
+        <span class="section-chip">Mascotas felices</span>
+        <h2>Las caritas que ya tienen<br>su <em>certificado</em></h2>
+        <p class="section-sub" style="margin:0 auto;">Cada una de estas mascotas cuenta hoy con su
+          documento de acompañamiento emocional. Con el permiso de sus familias, celebramos el vínculo.</p>
+      </div>
+      <div class="galeria-grid reveal" id="galeria-grid"></div>
+      <div class="galeria-cta reveal">
+        <a href="/mascotas" class="btn-secondary">Ver todas las mascotas →</a>
       </div>
     </div>
   </section>
@@ -1427,6 +1521,7 @@
         <li><a href="https://instagram.com/ansiedadchile">Instagram</a></li>
         <li><a href="mailto:nicastror@uc.cl">nicastror@uc.cl</a></li>
         <li><a href="/verificar">Verificar un certificado</a></li>
+        <li><a href="/mascotas">Mascotas felices</a></li>
         <li><a href="https://mentaltech.cl">MentalTech.cl</a></li>
       </ul>
     </div>
@@ -1436,6 +1531,43 @@
     <span>mentaltech.cl · Hecho con 💚 en Chile</span>
   </div>
 
+  <!-- Datos de mascotas (generado desde las fotos) -->
+  <script src="/fotos/mascotas.js"></script>
+  <script>
+    // Mascotas felices: poblar carrusel + galería
+    (function () {
+      var lista = (window.MASCOTAS || []).slice()
+      if (!lista.length) return
+      // Mezcla aleatoria estable por carga
+      for (var i = lista.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1)); var t = lista[i]; lista[i] = lista[j]; lista[j] = t
+      }
+      function chip(m) {
+        return '<div class="pet-chip"><img src="/fotos/thumb/' + m.slug +
+          '.jpg" alt="' + m.nombre + '" width="92" height="92" decoding="async"><span>' +
+          m.nombre + '</span></div>'
+      }
+      // Carrusel: hasta 30 mascotas, en dos filas opuestas (se duplica para loop sin cortes)
+      var carr = lista.slice(0, 30)
+      var mitad = Math.ceil(carr.length / 2)
+      var filaA = carr.slice(0, mitad).map(chip).join('')
+      var filaB = carr.slice(mitad).map(chip).join('')
+      var a = document.getElementById('pets-row-a')
+      var b = document.getElementById('pets-row-b')
+      if (a) a.innerHTML = filaA + filaA
+      if (b) b.innerHTML = filaB + filaB
+
+      // Galería (adelanto): primeras 10 con imagen grande y carga diferida
+      var grid = document.getElementById('galeria-grid')
+      if (grid) {
+        grid.innerHTML = lista.slice(0, 10).map(function (m) {
+          return '<div class="galeria-card"><img src="/fotos/full/' + m.slug +
+            '.jpg" alt="Mascota ' + m.nombre + '" loading="lazy" decoding="async">' +
+            '<div class="pet-name">' + m.nombre + '</div></div>'
+        }).join('')
+      }
+    })()
+  </script>
   <script>
     // Paw cursor
     const paw = document.getElementById('paw-cursor')
