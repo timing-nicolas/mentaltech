@@ -71,6 +71,20 @@
 
       <div class="grid">
         <div>
+          <label class="req" for="td">Tipo de identificación</label>
+          <select id="td">
+            <option value="RUT">RUT</option>
+            <option value="Pasaporte">Pasaporte</option>
+          </select>
+        </div>
+        <div>
+          <label class="req" for="doc">N° de RUT o pasaporte</label>
+          <input type="text" id="doc" placeholder="Ej: 12.345.678-9" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
           <label for="e">Especie</label>
           <select id="e">
             <option value="">—</option>
@@ -148,6 +162,37 @@
     }
     setFechasPorDefecto();
 
+    // ── RUT: limpieza, dígito verificador y formato ──
+    function limpiaRut(v){ return String(v).replace(/[.\-\s]/g, '').toUpperCase(); }
+    function dvRut(cuerpo){
+      let suma = 0, mul = 2;
+      for (let i = cuerpo.length - 1; i >= 0; i--){
+        suma += parseInt(cuerpo[i], 10) * mul;
+        mul = mul === 7 ? 2 : mul + 1;
+      }
+      const r = 11 - (suma % 11);
+      return r === 11 ? '0' : r === 10 ? 'K' : String(r);
+    }
+    function rutValido(v){
+      const s = limpiaRut(v);
+      if (s.length < 2) return false;
+      const cuerpo = s.slice(0, -1), dv = s.slice(-1);
+      if (!/^\d+$/.test(cuerpo)) return false;
+      return dvRut(cuerpo) === dv;
+    }
+    function formateaRut(v){
+      const s = limpiaRut(v);
+      if (s.length < 2) return v;
+      const cuerpo = s.slice(0, -1), dv = s.slice(-1);
+      return cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '-' + dv;
+    }
+    // Autoformatea el RUT al salir del campo
+    $('doc').addEventListener('blur', () => {
+      if ($('td').value === 'RUT' && rutValido($('doc').value)) {
+        $('doc').value = formateaRut($('doc').value);
+      }
+    });
+
     async function generar(){
       $('msg').className = 'msg';
       const body = {
@@ -159,6 +204,15 @@
       if (!body.password || !body.n || !body.t || !body.fe || !body.fv){
         error('Completa la contraseña y los campos marcados con *.'); return;
       }
+      // Identificación del titular (RUT o pasaporte)
+      const tipoDoc = $('td').value;
+      let doc = $('doc').value.trim();
+      if (!doc){ error('Ingresa el RUT o pasaporte del titular.'); return; }
+      if (tipoDoc === 'RUT'){
+        if (!rutValido(doc)){ error('El RUT no es válido. Revisa el número y el dígito verificador.'); return; }
+        doc = formateaRut(doc);
+      }
+      body.td = tipoDoc; body.doc = doc;
       const btn = $('gen'); btn.disabled = true; const prev = btn.textContent; btn.textContent = 'Generando…';
       try {
         const r = await fetch('/api/generar', {

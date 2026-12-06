@@ -184,6 +184,7 @@
       const est = ESTADOS[d.estado] || ESTADOS.vigente;
       const rowsHtml = [
         ['Titular', esc(d.titular || '—')],
+        [esc(d.docTipo || 'Identificación'), d.doc ? esc(d.doc) : null],
         ['Mascota', d.mascota ? esc(d.mascota) : null],
         ['Especie', d.especie ? esc(d.especie) : null],
         ['Tipo de documento', esc(d.tipo || '—')],

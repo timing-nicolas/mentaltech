@@ -45,6 +45,8 @@ module.exports = (req, res) => {
     estado,
     id: payload.id || null,
     titular: payload.n || null,
+    docTipo: payload.td || null,
+    doc: payload.doc || null,
     mascota: payload.m || null,
     especie: payload.e || null,
     tipo: payload.t || null,

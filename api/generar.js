@@ -1,5 +1,5 @@
 // Endpoint protegido: genera un código firmado para un certificado nuevo.
-// POST { password, n, m, e, t, fe, fv, p, reg, id? }
+// POST { password, n, td, doc, m, e, t, fe, fv, p, reg, id? }
 // Requiere ADMIN_PASSWORD. Solo lo usa el panel /admin.html.
 
 const { generarCodigo, passwordOk } = require('./_firma');
@@ -44,6 +44,8 @@ module.exports = (req, res) => {
   const payload = {
     id: recortar(body.id, 24) || nuevoId(),
     n: recortar(body.n, 80),
+    td: recortar(body.td, 12),
+    doc: recortar(body.doc, 24),
     m: recortar(body.m, 40),
     e: recortar(body.e, 24),
     t: recortar(body.t, 48),
