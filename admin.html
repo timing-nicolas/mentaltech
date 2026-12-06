@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generar código de certificado · Admin</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="/lib/qrcode.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root {
+      --sage:#7A9E7E; --sage-lt:#C8DEC9; --sage-pale:#EEF5EE;
+      --sand-lt:#F0EAE0; --ink:#2C3325; --ink-mid:#5A6350; --ink-soft:#8A9480;
+      --cream:#FAF8F4; --white:#FFFFFF; --red:#B4553F; --red-pale:#FBE9E3;
+      --radius-sm:8px; --radius-md:16px; --radius-lg:24px;
+    }
+    body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--ink); padding:2.5rem 1.5rem 5rem; }
+    .container { max-width:640px; margin:0 auto; }
+    h1 { font-family:'Fraunces',serif; font-weight:600; font-size:1.6rem; margin-bottom:.35rem; }
+    .lead { color:var(--ink-mid); font-size:.9rem; font-weight:300; margin-bottom:2rem; }
+    .card { background:var(--white); border:1px solid var(--sand-lt); border-radius:var(--radius-lg); padding:1.75rem; box-shadow:0 4px 28px rgba(44,51,37,.05); margin-bottom:1.5rem; }
+    label { display:block; font-size:.78rem; font-weight:500; color:var(--ink-mid); letter-spacing:.03em; margin-bottom:.4rem; }
+    input, select { width:100%; padding:.7rem .9rem; border-radius:var(--radius-sm); border:1.5px solid var(--sand-lt); background:var(--cream); font-family:'DM Sans',sans-serif; font-size:.92rem; color:var(--ink); outline:none; transition:border-color .2s, box-shadow .2s; }
+    input:focus, select:focus { border-color:var(--sage); box-shadow:0 0 0 3px rgba(122,158,126,.15); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem; }
+    .fg { margin-bottom:1rem; }
+    .req::after { content:' *'; color:var(--red); }
+    button { font-family:'DM Sans',sans-serif; cursor:pointer; border:none; }
+    .btn-main { width:100%; background:var(--ink); color:var(--cream); padding:.85rem; border-radius:100px; font-size:.95rem; font-weight:500; transition:background .2s, transform .15s; }
+    .btn-main:hover { background:var(--sage); transform:translateY(-1px); }
+    .btn-main:disabled { opacity:.6; transform:none; cursor:default; }
+    .msg { font-size:.85rem; margin-top:.75rem; padding:.7rem .9rem; border-radius:var(--radius-sm); display:none; }
+    .msg.err { display:block; background:var(--red-pale); color:var(--red); }
+    #out { display:none; }
+    .out-grid { display:grid; grid-template-columns:auto 1fr; gap:1.5rem; align-items:start; }
+    #qr img { display:block; width:200px; height:200px; image-rendering:pixelated; border:1px solid var(--sand-lt); border-radius:var(--radius-sm); background:#fff; }
+    .code-box { background:var(--cream); border:1px solid var(--sand-lt); border-radius:var(--radius-sm); padding:.8rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.72rem; color:var(--ink-mid); word-break:break-all; line-height:1.5; max-height:120px; overflow:auto; }
+    .url-box { font-size:.8rem; color:var(--sage); word-break:break-all; margin-top:.5rem; }
+    .row-actions { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.75rem; }
+    .btn-ghost { background:var(--sage-pale); color:var(--sage); padding:.5rem 1rem; border-radius:100px; font-size:.82rem; font-weight:500; }
+    .btn-ghost:hover { background:var(--sage-lt); }
+    .id-tag { display:inline-block; background:var(--sage-pale); color:var(--sage); border-radius:100px; padding:.25rem .8rem; font-size:.8rem; font-weight:500; margin-bottom:1rem; }
+    .section-label { font-family:'Fraunces',serif; font-size:1.05rem; margin-bottom:1rem; }
+    @media (max-width:560px){ .grid{ grid-template-columns:1fr; } .out-grid{ grid-template-columns:1fr; } #qr img{ margin:0 auto; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔏 Generar código de certificado</h1>
+    <p class="lead">Completa los datos del documento y genera el código + QR para imprimir en el PDF.
+      Requiere la contraseña de administración.</p>
+
+    <div class="card">
+      <div class="fg">
+        <label class="req" for="password">Contraseña de administración</label>
+        <input type="password" id="password" autocomplete="current-password" placeholder="••••••••" />
+      </div>
+
+      <div class="grid">
+        <div>
+          <label class="req" for="n">Nombre del titular</label>
+          <input type="text" id="n" placeholder="Ej: Valentina Rojas" />
+        </div>
+        <div>
+          <label for="m">Nombre de la mascota</label>
+          <input type="text" id="m" placeholder="Ej: Luna" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="e">Especie</label>
+          <select id="e">
+            <option value="">—</option>
+            <option>Perro</option><option>Gato</option><option>Conejo</option>
+            <option>Ave</option><option>Otra</option>
+          </select>
+        </div>
+        <div>
+          <label class="req" for="t">Tipo de documento</label>
+          <select id="t">
+            <option value="">Selecciona…</option>
+            <option>Carta de Acompañamiento Emocional</option>
+            <option>Diagnóstico de Acompañamiento Emocional</option>
+            <option>Renovación semestral</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label class="req" for="fe">Fecha de emisión</label>
+          <input type="date" id="fe" />
+        </div>
+        <div>
+          <label class="req" for="fv">Vigente hasta</label>
+          <input type="date" id="fv" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label for="p">Profesional que firma</label>
+          <input type="text" id="p" placeholder="Ej: Ps. Nicolás Castro" />
+        </div>
+        <div>
+          <label for="reg">N° de registro</label>
+          <input type="text" id="reg" placeholder="Ej: 123456" />
+        </div>
+      </div>
+
+      <button class="btn-main" id="gen" onclick="generar()">Generar código</button>
+      <div class="msg" id="msg"></div>
+    </div>
+
+    <div class="card" id="out">
+      <div class="section-label">Resultado</div>
+      <span class="id-tag" id="idtag"></span>
+      <div class="out-grid">
+        <div id="qr"></div>
+        <div>
+          <label>Código (va impreso en el documento)</label>
+          <div class="code-box" id="codebox"></div>
+          <div class="url-box" id="urlbox"></div>
+          <div class="row-actions">
+            <button class="btn-ghost" onclick="copiar()">Copiar código</button>
+            <button class="btn-ghost" onclick="copiarUrl()">Copiar enlace</button>
+            <button class="btn-ghost" onclick="descargarQR()">Descargar QR</button>
+            <button class="btn-ghost" onclick="window.open(estado.url,'_blank')">Probar verificación ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const estado = { codigo:'', url:'', id:'' };
+
+    function setFechasPorDefecto(){
+      const hoy = new Date();
+      const iso = (d) => d.toISOString().slice(0,10);
+      $('fe').value = iso(hoy);
+      const venc = new Date(hoy); venc.setFullYear(venc.getFullYear() + 1);
+      $('fv').value = iso(venc);
+    }
+    setFechasPorDefecto();
+
+    async function generar(){
+      $('msg').className = 'msg';
+      const body = {
+        password: $('password').value,
+        n: $('n').value.trim(), m: $('m').value.trim(), e: $('e').value,
+        t: $('t').value, fe: $('fe').value, fv: $('fv').value,
+        p: $('p').value.trim(), reg: $('reg').value.trim(),
+      };
+      if (!body.password || !body.n || !body.t || !body.fe || !body.fv){
+        error('Completa la contraseña y los campos marcados con *.'); return;
+      }
+      const btn = $('gen'); btn.disabled = true; const prev = btn.textContent; btn.textContent = 'Generando…';
+      try {
+        const r = await fetch('/api/generar', {
+          method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body),
+        });
+        const d = await r.json();
+        if (r.status === 401){ error('Contraseña incorrecta.'); return; }
+        if (!d.ok){ error('No se pudo generar (' + (d.error||'error') + ').'); return; }
+        estado.codigo = d.codigo; estado.id = d.id;
+        estado.url = location.origin + '/verificar?c=' + encodeURIComponent(d.codigo);
+        render();
+      } catch(e){
+        error('Error de conexión. ¿Están configuradas las variables en Vercel?');
+      } finally { btn.disabled = false; btn.textContent = prev; }
+    }
+
+    function error(t){ const m=$('msg'); m.textContent=t; m.className='msg err'; }
+
+    function render(){
+      $('idtag').textContent = 'ID: ' + estado.id;
+      $('codebox').textContent = estado.codigo;
+      $('urlbox').textContent = estado.url;
+      // QR del enlace de verificación
+      const qr = qrcode(0, 'L');
+      qr.addData(estado.url);
+      qr.make();
+      $('qr').innerHTML = qr.createImgTag(5, 8);
+      $('out').style.display = 'block';
+      $('out').scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+
+    function copiar(){ navigator.clipboard.writeText(estado.codigo); }
+    function copiarUrl(){ navigator.clipboard.writeText(estado.url); }
+    function descargarQR(){
+      const img = $('qr').querySelector('img'); if(!img) return;
+      const a = document.createElement('a');
+      a.href = img.src; a.download = 'qr-' + estado.id + '.gif'; a.click();
+    }
+  </script>
+</body>
+</html>
